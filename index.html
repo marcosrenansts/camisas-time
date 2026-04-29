@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚽ Camisas Brasil – Controle de Vendas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --verde: #009c3b;
+    --amarelo: #ffdf00;
+    --azul: #003087;
+    --azul-escuro: #001a5c;
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1f2937;
+    --borda: rgba(255,255,255,0.1);
+    --text: #f0f6fc;
+    --text2: #8b9eb5;
+    --vermelho: #ef4444;
+    --vermelho-soft: rgba(239,68,68,0.15);
+  }
+
+  body { font-family: 'Barlow Condensed', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, var(--azul-escuro), #002060);
+    border-bottom: 3px solid var(--verde);
+    position: sticky; top: 0; z-index: 100;
+  }
+  .header-stripe { height: 4px; background: var(--amarelo); }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; flex-wrap: wrap; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon { width: 44px; height: 44px; background: var(--amarelo); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .logo-text h1 { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: #fff; letter-spacing: 2px; }
+  .logo-text p { font-size: 12px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; }
+  .header-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .sinc-status { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+  .sinc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text2); flex-shrink: 0; }
+  .sinc-dot.ok { background: var(--verde); }
+  .sinc-dot.err { background: var(--vermelho); }
+  .sinc-dot.load { background: var(--amarelo); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
+  .stat-card { background: var(--bg2); border: 1px solid var(--borda); border-radius: 12px; padding: 18px 20px; position: relative; overflow: hidden; }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .stat-card.verde::before { background: var(--verde); }
+  .stat-card.amarelo::before { background: var(--amarelo); }
+  .stat-card.azul::before { background: #4a90d9; }
+  .stat-label { font-size: 12px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .stat-value { font-family: 'Bebas Neue', sans-serif; font-size: 36px; line-height: 1; }
+  .stat-value.verde { color: var(--verde); }
+  .stat-value.amarelo { color: var(--amarelo); }
+  .stat-value.azul { color: #4a90d9; }
+  .stat-sub { font-size: 12px; color: var(--text2); margin-top: 4px; }
+  .stat-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); font-size: 36px; opacity: 0.12; }
+
+  .section { margin-bottom: 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; flex-wrap: wrap; gap: 10px; }
+  .section-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; display: flex; align-items: center; gap: 10px; }
+  .section-title::before { content: ''; display: inline-block; width: 4px; height: 20px; background: var(--verde); border-radius: 2px; }
+
+  .form-card { background: var(--bg2); border: 1px solid var(--borda); border-radius: 12px; padding: 22px; }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 12px; color: var(--text2); letter-spacing: 0.5px; text-transform: uppercase; }
+  input, select { background: var(--bg3); border: 1px solid var(--borda); border-radius: 8px; color: var(--text); font-family: 'Barlow Condensed', sans-serif; font-size: 15px; padding: 10px 14px; outline: none; transition: border-color 0.2s; width: 100%; }
+  input:focus, select:focus { border-color: var(--verde); }
+  select option { background: var(--bg3); }
+
+  .btn { font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 1.5px; padding: 12px 28px; border-radius: 8px; border: none; cursor: pointer; transition: all 0.2s; }
+  .btn-verde { background: var(--verde); color: #fff; }
+  .btn-verde:hover { background: #007a2f; }
+  .btn-verde:disabled { background: #444; cursor: not-allowed; }
+  .btn-outline { background: transparent; color: var(--text2); border: 1px solid var(--borda); font-size: 14px; padding: 8px 16px; }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.3); color: var(--text); }
+
+  .table-wrap { background: var(--bg2); border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead { background: var(--bg3); }
+  th { text-align: left; padding: 12px 16px; font-size: 11px; color: var(--text2); letter-spacing: 1px; text-transform: uppercase; font-weight: 600; white-space: nowrap; }
+  td { padding: 13px 16px; border-top: 1px solid var(--borda); vertical-align: middle; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.5px; }
+  .badge-amarela { background: rgba(255,223,0,0.15); color: var(--amarelo); }
+  .badge-preta { background: rgba(74,144,217,0.15); color: #4a90d9; }
+  .badge-outra { background: rgba(167,139,250,0.15); color: #a78bfa; }
+  .lucro-val { font-weight: 700; color: var(--verde); }
+  .lucro-neg { color: var(--vermelho); }
+
+  .estoque-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .estoque-card { background: var(--bg2); border: 1px solid var(--borda); border-radius: 12px; padding: 18px 20px; }
+  .estoque-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .estoque-nome { font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 1px; }
+  .estoque-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-top: 1px solid var(--borda); font-size: 14px; }
+  .estoque-key { color: var(--text2); }
+  .estoque-val { font-weight: 700; }
+  .estoque-form { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
+
+  .empty { text-align: center; padding: 40px 20px; color: var(--text2); }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-text { font-size: 16px; }
+
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--verde); color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 16px; padding: 12px 22px; border-radius: 8px; transform: translateY(80px); opacity: 0; transition: all 0.3s; z-index: 999; box-shadow: 0 4px 20px rgba(0,0,0,0.4); max-width: 320px; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.erro { background: var(--vermelho); }
+
+  .filtro-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filtro-btn { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--borda); background: transparent; color: var(--text2); cursor: pointer; transition: all 0.2s; }
+  .filtro-btn.ativo, .filtro-btn:hover { background: var(--verde); color: #fff; border-color: var(--verde); }
+
+  .btn-danger { background: transparent; color: var(--vermelho); border: 1px solid rgba(239,68,68,0.3); font-size: 13px; padding: 6px 12px; font-family: 'Barlow Condensed', sans-serif; border-radius: 6px; cursor: pointer; transition: all 0.2s; }
+  .btn-danger:hover { background: var(--vermelho-soft); }
+
+  @media (max-width: 600px) {
+    .header-inner { padding: 12px 14px; }
+    main { padding: 16px 10px 60px; }
+    .stat-value { font-size: 28px; }
+    table { font-size: 12px; }
+    th, td { padding: 10px 10px; }
+    .header-actions { width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-stripe"></div>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">⚽</div>
+      <div class="logo-text">
+        <h1>CAMISAS BRASIL</h1>
+        <p>Controle de Vendas · Copa do Mundo</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="sinc-status">
+        <div class="sinc-dot load" id="sincDot"></div>
+        <span id="sincTexto">Conectando...</span>
+      </div>
+      <button class="btn btn-outline" onclick="exportarCSV()">📥 CSV</button>
+      <button class="btn btn-outline" onclick="salvarBackup()">💾 Backup</button>
+      <button class="btn btn-outline" onclick="document.getElementById('inputBackup').click()">📂 Restaurar</button>
+      <button class="btn btn-outline" onclick="limparTudo()">🗑 Limpar</button>
+      <input type="file" id="inputBackup" accept=".json" style="display:none" onchange="restaurarBackup(event)">
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <div class="stats-grid">
+    <div class="stat-card verde">
+      <div class="stat-label">Total vendido</div>
+      <div class="stat-value verde" id="totalVendas">0</div>
+      <div class="stat-sub">unidades vendidas</div>
+      <div class="stat-icon">👕</div>
+    </div>
+    <div class="stat-card amarelo">
+      <div class="stat-label">Receita total</div>
+      <div class="stat-value amarelo" id="totalReceita">R$ 0,00</div>
+      <div class="stat-sub">valor de vendas</div>
+      <div class="stat-icon">💰</div>
+    </div>
+    <div class="stat-card azul">
+      <div class="stat-label">Custo total</div>
+      <div class="stat-value azul" id="totalCusto">R$ 0,00</div>
+      <div class="stat-sub">valor investido</div>
+      <div class="stat-icon">📦</div>
+    </div>
+    <div class="stat-card verde">
+      <div class="stat-label">Lucro líquido</div>
+      <div class="stat-value verde" id="totalLucro">R$ 0,00</div>
+      <div class="stat-sub" id="margemLabel">margem: 0%</div>
+      <div class="stat-icon">📈</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Registrar Venda</div>
+    </div>
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group"><label>Data</label><input type="date" id="data"></div>
+        <div class="form-group"><label>Modelo da Camisa</label>
+          <select id="modelo">
+            <option value="">Selecione...</option>
+            <option value="Titular Amarela">Titular Amarela</option>
+            <option value="Reserva Preta/Azul">Reserva Preta/Azul</option>
+            <option value="Outra">Outra</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Tamanho</label>
+          <select id="tamanho">
+            <option>PP</option><option>P</option><option selected>M</option><option>G</option><option>GG</option><option>GGG</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Qtd</label><input type="number" id="quantidade" value="1" min="1"></div>
+        <div class="form-group"><label>Preço de Custo (R$)</label><input type="number" id="custo" placeholder="Ex: 65.00" step="0.01" min="0"></div>
+        <div class="form-group"><label>Preço de Venda (R$)</label><input type="number" id="venda" placeholder="Ex: 119.90" step="0.01" min="0"></div>
+        <div class="form-group"><label>Cliente (opcional)</label><input type="text" id="cliente" placeholder="Nome do cliente"></div>
+        <div class="form-group"><label>Pagamento</label>
+          <select id="pagamento">
+            <option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Fiado</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-verde" id="btnRegistrar" onclick="registrarVenda()">⚽ REGISTRAR VENDA</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><div class="section-title">Estoque</div></div>
+    <div class="estoque-grid">
+      <div class="estoque-card">
+        <div class="estoque-header">
+          <div class="estoque-nome" style="color: var(--amarelo);">🟡 Titular Amarela</div>
+          <span class="badge badge-amarela">Home</span>
+        </div>
+        <div class="estoque-row"><span class="estoque-key">Estoque atual</span><span class="estoque-val" id="estoqueAmarela">0 un</span></div>
+        <div class="estoque-row"><span class="estoque-key">Vendidas</span><span class="estoque-val" id="vendidasAmarela">0 un</span></div>
+        <div class="estoque-form">
+          <div class="form-group"><label>Adicionar ao estoque</label><input type="number" id="addAmarela" placeholder="Qtd" min="1"></div>
+          <button class="btn btn-verde" style="font-size:14px;padding:10px 16px;" onclick="adicionarEstoque('Titular Amarela')">+ ADD</button>
+        </div>
+      </div>
+      <div class="estoque-card">
+        <div class="estoque-header">
+          <div class="estoque-nome" style="color: #4a90d9;">🔵 Reserva Preta/Azul</div>
+          <span class="badge badge-preta">Away</span>
+        </div>
+        <div class="estoque-row"><span class="estoque-key">Estoque atual</span><span class="estoque-val" id="estoquePreta">0 un</span></div>
+        <div class="estoque-row"><span class="estoque-key">Vendidas</span><span class="estoque-val" id="vendidasPreta">0 un</span></div>
+        <div class="estoque-form">
+          <div class="form-group"><label>Adicionar ao estoque</label><input type="number" id="addPreta" placeholder="Qtd" min="1"></div>
+          <button class="btn btn-verde" style="font-size:14px;padding:10px 16px;" onclick="adicionarEstoque('Reserva Preta/Azul')">+ ADD</button>
+        </div>
+      </div>
+      <div class="estoque-card">
+        <div class="estoque-header">
+          <div class="estoque-nome" style="color: #a78bfa;">🟣 Outra</div>
+          <span class="badge" style="background:rgba(167,139,250,0.15);color:#a78bfa;">Outra</span>
+        </div>
+        <div class="estoque-row"><span class="estoque-key">Estoque atual</span><span class="estoque-val" id="estoqueOutra">0 un</span></div>
+        <div class="estoque-row"><span class="estoque-key">Vendidas</span><span class="estoque-val" id="vendidasOutra">0 un</span></div>
+        <div class="estoque-form">
+          <div class="form-group"><label>Adicionar ao estoque</label><input type="number" id="addOutra" placeholder="Qtd" min="1"></div>
+          <button class="btn btn-verde" style="font-size:14px;padding:10px 16px;" onclick="adicionarEstoque('Outra')">+ ADD</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">Histórico de Vendas</div>
+      <div class="filtro-row">
+        <button class="filtro-btn ativo" onclick="filtrar('todos', this)">Todos</button>
+        <button class="filtro-btn" onclick="filtrar('Titular Amarela', this)">Amarela</button>
+        <button class="filtro-btn" onclick="filtrar('Reserva Preta/Azul', this)">Preta/Azul</button>
+        <button class="filtro-btn" onclick="filtrar('Outra', this)">Outra</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Data</th><th>Modelo</th><th>Tam</th><th>Qtd</th>
+            <th>Custo unit.</th><th>Venda unit.</th><th>Lucro</th>
+            <th>Cliente</th><th>Pgto</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tabelaVendas">
+          <tr><td colspan="11"><div class="empty"><div class="empty-icon">⚽</div><div class="empty-text">Carregando dados...</div></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── CONFIGURAÇÃO FIREBASE ──
+  const firebaseConfig = {
+    apiKey: "AIzaSyD9qFDM6Uf9aUjPjDZBCLp-dduKEKv_WZk",
+    authDomain: "camisas-de-time-copa.firebaseapp.com",
+    projectId: "camisas-de-time-copa",
+    storageBucket: "camisas-de-time-copa.firebasestorage.app",
+    messagingSenderId: "632491890375",
+    appId: "1:632491890375:web:d50186095f690a890850e2"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const REF = doc(db, "dados", "principal");
+
+  // ── ESTADO ──
+  let vendas = [];
+  let estoque = { "Titular Amarela": 0, "Reserva Preta/Azul": 0, "Outra": 0 };
+  let filtroAtivo = 'todos';
+
+  document.getElementById('data').valueAsDate = new Date();
+
+  // ── STATUS VISUAL ──
+  function setStatus(tipo, texto) {
+    const dot = document.getElementById('sincDot');
+    const tx = document.getElementById('sincTexto');
+    dot.className = 'sinc-dot ' + tipo;
+    tx.textContent = texto;
+  }
+
+  // ── TOAST ──
+  function toast(msg, erro = false) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (erro ? ' erro' : '');
+    setTimeout(() => el.className = 'toast', 3000);
+  }
+
+  // ── SALVAR NO FIREBASE ──
+  async function salvar() {
+    setStatus('load', 'Salvando...');
+    try {
+      await setDoc(REF, { vendas, estoque });
+      const agora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      setStatus('ok', 'Salvo às ' + agora + ' · sincronizado');
+    } catch (e) {
+      setStatus('err', 'Erro ao salvar!');
+      toast('Erro ao salvar no banco!', true);
+    }
+  }
+
+  // ── CARREGAR DO FIREBASE ──
+  async function carregar() {
+    setStatus('load', 'Carregando dados...');
+    try {
+      const snap = await getDoc(REF);
+      if (snap.exists()) {
+        const d = snap.data();
+        vendas = d.vendas || [];
+        estoque = Object.assign({ "Titular Amarela": 0, "Reserva Preta/Azul": 0, "Outra": 0 }, d.estoque);
+      }
+      setStatus('ok', 'Conectado · dados sincronizados');
+    } catch (e) {
+      setStatus('err', 'Erro de conexão');
+      toast('Não foi possível conectar ao banco de dados!', true);
+    }
+    renderizar();
+  }
+
+  // ── REGISTRAR VENDA ──
+  async function registrarVenda() {
+    const data = document.getElementById('data').value;
+    const modelo = document.getElementById('modelo').value;
+    const tamanho = document.getElementById('tamanho').value;
+    const quantidade = parseInt(document.getElementById('quantidade').value) || 1;
+    const custo = parseFloat(document.getElementById('custo').value);
+    const venda = parseFloat(document.getElementById('venda').value);
+    const cliente = document.getElementById('cliente').value.trim();
+    const pagamento = document.getElementById('pagamento').value;
+
+    if (!modelo) { toast('Selecione o modelo da camisa!', true); return; }
+    if (!custo || !venda) { toast('Preencha custo e preço de venda!', true); return; }
+
+    const estAtual = estoque[modelo] || 0;
+    if (estAtual < quantidade) {
+      toast(`Estoque insuficiente! Você tem ${estAtual} un. de ${modelo}.`, true);
+      return;
+    }
+
+    const lucroUnit = venda - custo;
+    vendas.unshift({
+      id: Date.now(),
+      data: data || new Date().toISOString().split('T')[0],
+      modelo, tamanho, quantidade, custo, venda,
+      lucro: lucroUnit * quantidade,
+      cliente: cliente || '—',
+      pagamento
+    });
+
+    estoque[modelo] = estAtual - quantidade;
+
+    const btn = document.getElementById('btnRegistrar');
+    btn.disabled = true;
+    btn.textContent = 'Salvando...';
+    await salvar();
+    btn.disabled = false;
+    btn.textContent = '⚽ REGISTRAR VENDA';
+    renderizar();
+    toast(`✅ Venda registrada! Lucro: R$ ${(lucroUnit * quantidade).toFixed(2).replace('.', ',')}`);
+
+    document.getElementById('quantidade').value = 1;
+    document.getElementById('custo').value = '';
+    document.getElementById('venda').value = '';
+    document.getElementById('cliente').value = '';
+    document.getElementById('modelo').value = '';
+  }
+
+  // ── ADICIONAR ESTOQUE ──
+  async function adicionarEstoque(modelo) {
+    const idMap = { 'Titular Amarela': 'addAmarela', 'Reserva Preta/Azul': 'addPreta', 'Outra': 'addOutra' };
+    const qty = parseInt(document.getElementById(idMap[modelo]).value);
+    if (!qty || qty < 1) { toast('Informe a quantidade!', true); return; }
+    estoque[modelo] = (estoque[modelo] || 0) + qty;
+    document.getElementById(idMap[modelo]).value = '';
+    await salvar();
+    renderizar();
+    toast(`📦 +${qty} camisas adicionadas ao estoque de ${modelo}`);
+  }
+
+  // ── REMOVER VENDA ──
+  async function removerVenda(id) {
+    const v = vendas.find(x => x.id === id);
+    if (!v || !confirm('Remover esta venda?')) return;
+    estoque[v.modelo] = (estoque[v.modelo] || 0) + v.quantidade;
+    vendas = vendas.filter(x => x.id !== id);
+    await salvar();
+    renderizar();
+    toast('Venda removida.');
+  }
+
+  // ── FILTRAR ──
+  function filtrar(tipo, btn) {
+    filtroAtivo = tipo;
+    document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    renderTabela();
+  }
+
+  const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+  const fmtData = d => { if (!d) return '—'; const [y, m, di] = d.split('-'); return `${di}/${m}/${y}`; };
+
+  // ── RENDERIZAR ──
+  function renderizar() {
+    renderStats();
+    renderTabela();
+    renderEstoque();
+  }
+
+  function renderStats() {
+    const totalQtd = vendas.reduce((a, v) => a + v.quantidade, 0);
+    const totalReceita = vendas.reduce((a, v) => a + (v.venda * v.quantidade), 0);
+    const totalCusto = vendas.reduce((a, v) => a + (v.custo * v.quantidade), 0);
+    const totalLucro = totalReceita - totalCusto;
+    const margem = totalReceita > 0 ? ((totalLucro / totalReceita) * 100).toFixed(1) : 0;
+
+    document.getElementById('totalVendas').textContent = totalQtd;
+    document.getElementById('totalReceita').textContent = brl(totalReceita);
+    document.getElementById('totalCusto').textContent = brl(totalCusto);
+    document.getElementById('totalLucro').textContent = brl(totalLucro);
+    document.getElementById('margemLabel').textContent = `margem: ${margem}%`;
+
+    const lucroEl = document.getElementById('totalLucro');
+    lucroEl.className = 'stat-value ' + (totalLucro >= 0 ? 'verde' : 'vermelho');
+  }
+
+  function renderTabela() {
+    const tbody = document.getElementById('tabelaVendas');
+    const lista = filtroAtivo === 'todos' ? vendas : vendas.filter(v => v.modelo === filtroAtivo);
+    if (lista.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="11"><div class="empty"><div class="empty-icon">⚽</div><div class="empty-text">Nenhuma venda registrada ainda.</div></div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = lista.map((v, i) => {
+      const badgeClass = v.modelo === 'Titular Amarela' ? 'badge-amarela' : v.modelo === 'Reserva Preta/Azul' ? 'badge-preta' : 'badge-outra';
+      const lucroClass = v.lucro >= 0 ? 'lucro-val' : 'lucro-val lucro-neg';
+      return `<tr>
+        <td style="color:var(--text2);font-size:12px;">${lista.length - i}</td>
+        <td>${fmtData(v.data)}</td>
+        <td><span class="badge ${badgeClass}">${v.modelo}</span></td>
+        <td><strong>${v.tamanho}</strong></td>
+        <td>${v.quantidade}</td>
+        <td style="color:var(--text2)">${brl(v.custo)}</td>
+        <td>${brl(v.venda)}</td>
+        <td class="${lucroClass}">${brl(v.lucro)}</td>
+        <td style="color:var(--text2);font-size:13px;">${v.cliente}</td>
+        <td style="font-size:12px;color:var(--text2);">${v.pagamento}</td>
+        <td><button class="btn-danger" onclick="window._remover(${v.id})">✕</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  function renderEstoque() {
+    const vendAmarela = vendas.filter(v => v.modelo === 'Titular Amarela').reduce((a, v) => a + v.quantidade, 0);
+    const vendPreta = vendas.filter(v => v.modelo === 'Reserva Preta/Azul').reduce((a, v) => a + v.quantidade, 0);
+    const vendOutra = vendas.filter(v => v.modelo === 'Outra').reduce((a, v) => a + v.quantidade, 0);
+    document.getElementById('estoqueAmarela').textContent = (estoque['Titular Amarela'] || 0) + ' un';
+    document.getElementById('estoquePreta').textContent = (estoque['Reserva Preta/Azul'] || 0) + ' un';
+    document.getElementById('estoqueOutra').textContent = (estoque['Outra'] || 0) + ' un';
+    document.getElementById('vendidasAmarela').textContent = vendAmarela + ' un';
+    document.getElementById('vendidasPreta').textContent = vendPreta + ' un';
+    document.getElementById('vendidasOutra').textContent = vendOutra + ' un';
+  }
+
+  // ── BACKUP JSON ──
+  function salvarBackup() {
+    const dados = { vendas, estoque, geradoEm: new Date().toISOString() };
+    const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `backup-camisas-${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+    toast('💾 Backup salvo!');
+  }
+
+  function restaurarBackup(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async function (e) {
+      try {
+        const dados = JSON.parse(e.target.result);
+        if (!dados.vendas || !dados.estoque) throw new Error();
+        if (!confirm(`Restaurar backup de ${dados.geradoEm ? new Date(dados.geradoEm).toLocaleString('pt-BR') : 'data desconhecida'}?\n\nIsso substituirá os dados atuais.`)) return;
+        vendas = dados.vendas;
+        estoque = Object.assign({ 'Titular Amarela': 0, 'Reserva Preta/Azul': 0, 'Outra': 0 }, dados.estoque);
+        await salvar();
+        renderizar();
+        toast('✅ Backup restaurado!');
+      } catch { toast('❌ Arquivo inválido!', true); }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  function exportarCSV() {
+    if (vendas.length === 0) { toast('Nenhuma venda para exportar!', true); return; }
+    const header = ['#', 'Data', 'Modelo', 'Tamanho', 'Qtd', 'Custo unit', 'Venda unit', 'Lucro total', 'Cliente', 'Pagamento'];
+    const rows = vendas.map((v, i) => [i + 1, v.data, v.modelo, v.tamanho, v.quantidade, v.custo.toFixed(2), v.venda.toFixed(2), v.lucro.toFixed(2), v.cliente, v.pagamento]);
+    const csv = [header, ...rows].map(r => r.join(';')).join('\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'vendas-camisas-brasil.csv';
+    a.click();
+    toast('📥 CSV exportado!');
+  }
+
+  async function limparTudo() {
+    if (!confirm('Tem certeza? Isso apagará TODAS as vendas e o estoque!')) return;
+    vendas = [];
+    estoque = { 'Titular Amarela': 0, 'Reserva Preta/Azul': 0, 'Outra': 0 };
+    await salvar();
+    renderizar();
+    toast('Dados limpos.');
+  }
+
+  // Expor funções para o HTML (necessário com type="module")
+  window.registrarVenda = registrarVenda;
+  window.adicionarEstoque = adicionarEstoque;
+  window._remover = removerVenda;
+  window.filtrar = filtrar;
+  window.salvarBackup = salvarBackup;
+  window.restaurarBackup = restaurarBackup;
+  window.exportarCSV = exportarCSV;
+  window.limparTudo = limparTudo;
+
+  // ── INIT ──
+  carregar();
+</script>
+</body>
+</html>
